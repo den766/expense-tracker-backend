@@ -2,6 +2,8 @@ import {
   findExpenses,
   findExpenseById,
   createExpense,
+  updateExpenseById,
+  deleteExpenseById
 } from "../services/expensesServices.js";
 
 export async function getExpenses(req, res) {
@@ -44,4 +46,29 @@ export async function createExpenseController(req, res) {
     newExpense,
     message: "expense created Sucessfully",
   });
+}
+
+
+export async function updateExpenseController(req, res) {
+  const { id } = req.params;
+  const { title, amount, category } = req.body;
+
+  const matchingExpense = await updateExpenseById(id, {
+    title,
+    amount,
+    category,
+  });
+
+  return res.status(200).json({
+    matchingExpense,
+    message: "Resource updated successfully",
+  });
+}
+
+export async function deleteExpenseController(req, res) {
+  const { id } = req.params;
+
+  await deleteExpenseById(id);
+
+  return res.status(204).send();
 }

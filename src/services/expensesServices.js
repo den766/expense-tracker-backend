@@ -77,3 +77,44 @@ export async function createExpense(expenseData) {
 
   return newExpense;
 }
+
+export async function updateExpenseById(id, updates) {
+  const expenses = await loadExpenses();
+
+  const matchingExpense = expenses.find(
+    (expense) => expense.id === id
+  );
+
+  if (!matchingExpense) {
+    throw new AppError("Expense not found", 404);
+  }
+
+  const { title, amount, category } = updates;
+
+  matchingExpense.title = title;
+  matchingExpense.amount = amount;
+  matchingExpense.category = category;
+
+  await saveExpenses(expenses);
+
+  return matchingExpense;
+}
+
+
+export async function deleteExpenseById(id) {
+  const expenses = await loadExpenses();
+
+  const requestedExpense = expenses.find(
+    (expense) => expense.id === id
+  );
+
+  if (!requestedExpense) {
+    throw new AppError("Expense not found", 404);
+  }
+
+  const updatedExpenses = expenses.filter(
+    (expense) => expense.id !== id
+  );
+
+  await saveExpenses(updatedExpenses);
+}
