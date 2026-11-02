@@ -3,7 +3,7 @@ import { loadExpenses, saveExpenses } from "../persistence/expensesFile.js";
 import crypto from "node:crypto";
 
 export async function findExpenses(expenseQuery) {
-  let expenses = await loadExpenses();
+  const expenses = await loadExpenses();
 
   let result = expenses;
 

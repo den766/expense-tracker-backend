@@ -17,7 +17,7 @@ expenseRouter.get("/:id", getExpenseById);
 
 expenseRouter.post("/", validationMiddleware, createExpenseController);
 
-expenseRouter.put("/:id", updateExpenseController);
+expenseRouter.put("/:id", validationMiddleware, updateExpenseController);
 expenseRouter.delete("/:id", deleteExpenseController);
 
 export default expenseRouter;

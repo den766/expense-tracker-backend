@@ -3,7 +3,7 @@ import { AppError } from "../errors/AppError.js";
 // Validation Middleware
 
 export function validationMiddleware(req, res, next) {
-  const userInputs = req.body;
+  const userInputs = req.body ?? {};
 
   // title Validation
 
