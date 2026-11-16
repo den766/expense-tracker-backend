@@ -66,7 +66,7 @@ export async function createExpense(expenseData) {
     title: expenseData.title,
     amount: expenseData.amount,
     category: expenseData.category,
-    createdAt: expenseData.createdAt,
+    createdAt: new Date().toISOString(),
   };
 
  

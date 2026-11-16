@@ -37,7 +37,6 @@ export async function createExpenseController(req, res) {
     title: req.body.title,
     amount: req.body.amount,
     category: req.body.category,
-    createdAt: req.body.createdAt,
   };
 
   const newExpense = await createExpense(expenseData);

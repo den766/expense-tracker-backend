@@ -6,7 +6,7 @@ export function globalErrorHandler(err, req, res, next) {
       ? err.statusCode
       : 500;
   if (status === 500) {
-    console.error(err);
+  
 
     return res.status(500).json({
       success: false,
