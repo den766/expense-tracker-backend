@@ -1,5 +1,8 @@
 import { AppError } from "../errors/AppError.js";
-import { loadCategories, saveCategories } from "../persistence/categoriesFile.js";
+import {
+  loadCategories,
+  saveCategories,
+} from "../persistence/categoriesFile.js";
 import crypto from "node:crypto";
 
 export async function createCategory(categoryData) {
@@ -27,4 +30,55 @@ export async function createCategory(categoryData) {
   await saveCategories(categories);
 
   return newCategory;
+}
+
+export async function getAllCategories() {
+  const categories = await loadCategories();
+
+  return categories;
+}
+
+export async function getCategoryById(id) {
+  const categories = await loadCategories();
+
+  const result = categories.find((cat) => cat.id === id);
+
+  if (!result) {
+    throw new AppError("requested Category not found", 404);
+  }
+
+  return result;
+}
+
+async function updateCategoryById(id, updateData) {
+  const categories = await loadCategories();
+
+  const matchingCategory = categories.find((cat) => cat.id === id);
+
+  if (!matchingCategory) {
+    throw new AppError("Category not found", 404);
+  }
+
+  const { name, color } = updateData;
+
+  const normalizedUpdatedName = name.trim().toLowerCase();
+
+  const isDuplicateCategoryName = categories.some(
+    (cat) =>
+      cat.id !== id && cat.name.trim().toLowerCase() === normalizedUpdatedName,
+  );
+
+  if (isDuplicateCategoryName) {
+    throw new AppError("Category Already Exist try a new one ", 409);
+  }
+
+  matchingCategory.name = name.trim();
+
+  if (color !== undefined) {
+    matchingCategory.color = color;
+  }
+
+  await saveCategories(categories);
+
+  return matchingCategory;
 }
