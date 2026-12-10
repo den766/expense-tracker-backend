@@ -3,6 +3,7 @@ import {
   loadCategories,
   saveCategories,
 } from "../persistence/categoriesFile.js";
+import { loadExpenses, saveExpenses } from "../persistence/expensesFile.js";
 import crypto from "node:crypto";
 
 export async function createCategory(categoryData) {
@@ -81,4 +82,47 @@ async function updateCategoryById(id, updateData) {
   await saveCategories(categories);
 
   return matchingCategory;
+}
+
+export async function deleteCategory(id) {
+  const categories = await loadCategories();
+  const expenses = await loadExpenses();
+  const requestedCategory = categories.find((cat) => cat.id === id);
+
+  if (!requestedCategory) {
+    throw new AppError("Category doesnt exist ", 404);
+  }
+
+  const expensesBelongToDeletedCategory = expenses.filter(
+    (expense) => expense.category === requestedCategory.name,
+  );
+
+  let OtherCategory = categories.find(
+    (cat) => cat.name.trim().toLowerCase() === "other",
+  );
+
+  if (!OtherCategory && expensesBelongToDeletedCategory.length > 0) {
+    const otherCategory = {
+      id: crypto.randomUUID(),
+      name: "Other",
+      color: "#FFFFFF",
+      createdAt: new Date().toISOString(),
+    };
+
+    categories.push(otherCategory);
+  }
+
+  expensesBelongToDeletedCategory.forEach((expense) => {
+    expense.category = "Other";
+  });
+
+  const updatedCategories = categories.filter((cat) => cat.id !== id);
+
+  await saveCategories(updatedCategories);
+
+  if (expensesBelongToDeletedCategory.length > 0) {
+    await saveExpenses(expenses);
+  }
+
+  return requestedCategory;
 }
