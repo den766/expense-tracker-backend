@@ -124,5 +124,4 @@ export async function deleteCategory(id) {
     await saveExpenses(expenses);
   }
 
-  return requestedCategory;
 }
