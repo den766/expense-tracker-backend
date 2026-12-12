@@ -87,29 +87,32 @@ export async function updateCategoryById(id, updateData) {
 export async function deleteCategory(id) {
   const categories = await loadCategories();
   const expenses = await loadExpenses();
+
   const requestedCategory = categories.find((cat) => cat.id === id);
 
   if (!requestedCategory) {
-    throw new AppError("Category doesnt exist ", 404);
+    throw new AppError("Category doesn't exist", 404);
+  }
+
+  if (requestedCategory.name.trim().toLowerCase() === "other") {
+    throw new AppError("The Other category cannot be deleted", 409);
   }
 
   const expensesBelongToDeletedCategory = expenses.filter(
     (expense) => expense.category === requestedCategory.name,
   );
 
-  let OtherCategory = categories.find(
+  const otherCategoryExists = categories.some(
     (cat) => cat.name.trim().toLowerCase() === "other",
   );
 
-  if (!OtherCategory && expensesBelongToDeletedCategory.length > 0) {
-    const otherCategory = {
+  if (!otherCategoryExists && expensesBelongToDeletedCategory.length > 0) {
+    categories.push({
       id: crypto.randomUUID(),
       name: "Other",
       color: "#FFFFFF",
       createdAt: new Date().toISOString(),
-    };
-
-    categories.push(otherCategory);
+    });
   }
 
   expensesBelongToDeletedCategory.forEach((expense) => {
@@ -123,5 +126,4 @@ export async function deleteCategory(id) {
   if (expensesBelongToDeletedCategory.length > 0) {
     await saveExpenses(expenses);
   }
-
 }
