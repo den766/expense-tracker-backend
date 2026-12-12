@@ -51,7 +51,7 @@ export async function getCategoryById(id) {
   return result;
 }
 
-async function updateCategoryById(id, updateData) {
+export async function updateCategoryById(id, updateData) {
   const categories = await loadCategories();
 
   const matchingCategory = categories.find((cat) => cat.id === id);
