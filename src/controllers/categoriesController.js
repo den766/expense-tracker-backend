@@ -17,10 +17,7 @@ export async function createCategoryController(req, res) {
 export async function getAllCategoriesController(req, res) {
   const categories = await getAllCategories();
 
-  res.status(200).json({
-    message: "Categories fetched successfully",
-    data: categories,
-  });
+ res.status(200).json(categories);
 }
 
 export async function getCategoryByIdController(req, res) {
