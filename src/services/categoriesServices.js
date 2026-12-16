@@ -24,6 +24,7 @@ export async function createCategory(categoryData) {
     name: categoryData.name.trim(),
     color: categoryData.color ?? "#FFFFFF",
     createdAt: new Date().toISOString(),
+    isDefault: false,
   };
 
   categories.push(newCategory);
@@ -92,6 +93,10 @@ export async function deleteCategory(id) {
 
   if (!requestedCategory) {
     throw new AppError("Category doesn't exist", 404);
+  }
+
+  if (requestedCategory.isDefault === true) {
+    throw new AppError("Default categories cannot be deleted", 403);
   }
 
   if (requestedCategory.name.trim().toLowerCase() === "other") {
